@@ -1,28 +1,53 @@
 <!doctype html>
 <html lang="ro">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aurix — Muzică pe Discord</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-      background: #10121b; color: #f5f5f7; font: 16px Arial, sans-serif; }
-    main { max-width: 650px; padding: 48px 24px; text-align: center; }
-    h1 { color: #9b8cff; font-size: clamp(42px, 8vw, 72px); margin: 0; }
-    p { color: #c7c8d1; line-height: 1.7; }
-    a { display: inline-block; margin-top: 18px; padding: 13px 22px;
-      border-radius: 10px; background: #7464e8; color: white;
-      text-decoration: none; font-weight: bold; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Aurix</h1>
-    <p>Botul tău de muzică pentru Discord.<br>
-       Pornește muzica și ascultați împreună.</p>
-    <a href="https://discord.com/oauth2/authorize?client_id=1580672926657679515&scope=bot%20applications.commands&permissions=8">
-      Adaugă Aurix pe Discord
-    </a>
-  </main>
-</body>
-</html>
+  <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="theme-color" content="#090a12">
+      <meta name="description" content="Aurix aduce muzică, cozi, playlisturi și efecte audio pe serverul tău Discord.">
+      <title>Aurix — Muzica serverului tău</title>
+    <style>
+          :root{color-scheme:dark;--bg:#090a12;--panel:#11131e;--text:#f5f5fa;--muted:#a6a8b8;--purple:#a78bfa;--cyan:#67e8f9;--line:rgba(255,255,255,.1)}
+          *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 10%,rgba(124,58,237,.17),transparent 35%),radial-gradient(ellipse at 10% 55%,rgba(34,211,238,.08),transparent 35%),var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+          a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px}.logo{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;color:#090a12;font-size:20px;background:linear-gradient(135deg,var(--cyan),var(--purple))}nav{display:flex;align-items:center;gap:26px;color:var(--muted);font-size:14px}nav a:hover{color:var(--text)}
+          .button{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:11px;font-weight:750;background:linear-gradient(110deg,#8b5cf6,#6366f1);box-shadow:0 8px 30px rgba(99,102,241,.22);transition:transform .2s ease}.button:hover{transform:translateY(-2px)}.button.secondary{background:#171925;border:1px solid var(--line);box-shadow:none}
+          .hero{min-height:540px;display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;padding:68px 0}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{margin:15px 0;font-size:clamp(46px,7vw,76px);line-height:1.02;letter-spacing:-.055em}.gradient{color:transparent;background:linear-gradient(100deg,var(--cyan),var(--purple));background-clip:text}.lead{max-width:520px;color:var(--muted);font-size:18px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+          .preview{padding:22px;border:1px solid rgba(255,255,255,.13);border-radius:22px;background:linear-gradient(145deg,rgba(29,31,48,.94),rgba(15,16,26,.96));box-shadow:0 25px 90px rgba(0,0,0,.35)}.preview-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.online{color:#86efac}.track{display:flex;align-items:center;gap:16px;margin:28px 0 20px}.cover{width:72px;height:72px;flex:0 0 72px;border-radius:17px;display:grid;place-items:center;font-size:27px;background:linear-gradient(135deg,#312e81,#155e75)}.track h3{margin:0;font-size:17px}.track p{margin:3px 0 0;color:var(--muted);font-size:13px}.bars{display:flex;height:39px;align-items:center;gap:4px}.bars i{width:4px;border-radius:5px;background:linear-gradient(var(--cyan),var(--purple))}.bars i:nth-child(3n){height:80%}.bars i:nth-child(3n+1){height:45%}.bars i:nth-child(3n+2){height:65%}.progress{height:4px;border-radius:5px;background:#303242;margin:8px 0}.progress span{display:block;width:42%;height:100%;border-radius:inherit;background:var(--purple)}.times{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.preview-note{margin:15px 0 0;color:#797c8e;font-size:11px;text-align:center}
+          section{padding:72px 0;border-top:1px solid var(--line)}.section-head{max-width:650px;margin-bottom:30px}h2{margin:8px 0;font-size:clamp(30px,4vw,43px);line-height:1.15}.section-head p,.card p{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{padding:22px;border:1px solid var(--line);border-radius:17px;background:rgba(17,19,30,.8)}.icon{font-size:23px}.card h3{margin:11px 0 4px;font-size:17px}.card p{margin:0;font-size:14px}.commands{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.command{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px;border:1px solid var(--line);border-radius:13px;background:rgba(17,19,30,.72)}code{color:var(--cyan);font:700 14px ui-monospace,monospace}.command span{color:var(--muted);font-size:13px;text-align:right}.cta{padding:38px;border-radius:22px;text-align:center;background:linear-gradient(120deg,rgba(124,58,237,.22),rgba(34,211,238,.1));border:1px solid var(--line)}.cta p{color:var(--muted)}footer{padding:27px 0;color:var(--muted);font-size:13px}
+          @media(max-width:760px){nav{gap:13px;font-size:12px}nav .button{padding:8px 10px}.hero{grid-template-columns:1fr;gap:24px;padding:52px 0}.grid{grid-template-columns:1fr 1fr}}
+          @media(max-width:500px){header{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 0;gap:10px}nav{width:100%;justify-content:space-between}.grid,.commands{grid-template-columns:1fr}.command{align-items:flex-start;flex-direction:column}.command span{text-align:left}.cta{padding:27px 18px}}
+          @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}}
+        </style>
+  </head>
+  <body>
+      <div class="wrap">
+            <header>
+                    <a class="brand" href="#top" aria-label="Aurix, pagina principală"><span class="logo" aria-hidden="true">♫</span>span>Aurix</a>a>
+                    <nav aria-label="Navigare principală"><a href="#features">Funcții</a>a><a href="#commands">Comenzi</a>a><a class="button" href="#commands">Începe aici ↓</a>a></nav>nav>
+            </header>
+            <main id="top">
+                    <section class="hero" style="border:0">
+                              <div><div class="eyebrow">Muzică pentru comunitatea ta</div><h1>Serverul tău.<br><span class="gradient">Sunetul tău.</span>span></h1><p class="lead">Pornește muzica, organizează coada și ascultați împreună — direct pe Discord cu Aurix.</p>p><div class="actions"><a class="button" href="#commands">Vezi comenzile ↗</a>a><a class="button secondary" href="#features">Descoperă funcțiile</a>a></div></div>
+                            <div class="preview" aria-label="Previzualizare vizuală a playerului Aurix"><div class="preview-top"><span>PLAYER PREVIEW</span><span class="online">● Aurix</span></div><div class="track"><div class="cover" aria-hidden="true">♫</div><div><h3>Muzica începe aici</h3><p>Comunitatea ta · Aurix</p></div></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="progress"><span></span></div><div class="times"><span>1:24</span><span>3:18</span></div><p class="preview-note">Previzualizare vizuală — nu controlează redarea.</p></div>
+                    </section>section>
+                  <section id="features"><div class="section-head"><div class="eyebrow">Creat pentru Discord</div><h2>Mai mult decât un buton de play.</h2><p>Instrumente pentru o experiență muzicală organizată pe server.</p></div><div class="grid">
+                          <article class="card"><div class="icon">🎵</div><h3>Redare și coadă</h3><p>Adaugă melodii și verifică ce urmează în coada de redare.</p></article>article>
+                          <article class="card"><div class="icon">🔁</div><h3>Loop și autoplay</h3><p>Repetă melodia sau coada și activează redarea automată.</p></article>article>
+                          <article class="card"><div class="icon">🎚️</div><h3>Efecte audio</h3><p>Schimbă sunetul cu filtre și efecte disponibile în Aurix.</p></article>article>
+                          <article class="card"><div class="icon">📚</div><h3>Playlisturi și favorite</h3><p>Salvează și redă muzica din playlisturile tale.</p></article>article>
+                          <article class="card"><div class="icon">🌐</div><h3>Listen Together</h3><p>Conectează servere într-o sesiune comună de ascultare.</p></article>article>
+                          <article class="card"><div class="icon">🛠️</div><h3>Setări pentru server</h3><p>Configurează Aurix cu comenzile dedicate administratorilor.</p></article>article>
+                  </div></section>section>
+                  <section id="commands"><div class="section-head"><div class="eyebrow">Începe rapid</div><h2>Comenzi utile</h2><p>Folosește comenzile slash Aurix direct în Discord.</p></div><div class="commands">
+                          <div class="command"><code>/play</code><span>Adaugă muzică în coadă</span></div><div class="command"><code>/queue</code><span>Vezi coada de redare</span></div><div class="command"><code>/loop</code><span>Configurează repetarea</span></div><div class="command"><code>/autoplay</code><span>Activează redarea automată</span></div><div class="command"><code>/lyrics</code><span>Caută versurile</span></div><div class="command"><code>/liked</code><span>Deschide favoritele tale</span></div><div class="command"><code>/247</code><span>Setare server — necesită Manage Server</span></div>
+                  </div></section>section>
+                  <section><div class="cta"><div class="eyebrow">Gata de ascultat?</div><h2>Adu muzica pe serverul tău.</h2><p>Explorează comenzile și pornește cu <code>/play</code>code>.</p><a class="button" href="#commands">Vezi comenzile ↗</a>a></div></section>
+            </main>main>
+          <footer>© Aurix · Bot muzical pentru Discord</footer>
+      </div>
+  </body>
+</html>html></footer></p></section></code></code></p></p></i></i></p></span></h1></div>
+            </header>
+  </body>
+    </style></title>
+  </head>
