@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090a12">
-  <meta name="description" content="Explorează comenzile și funcțiile reale ale botului muzical Aurix pentru Discord.">
+  <meta name="description" content="Dashboard live pentru Aurix: statistici reale, activitate recentă și starea serviciilor audio.">
   <meta name="aurix-stats-api" content="https://redeem-hollow-awesome-abroad.trycloudflare.com/api/stats">
-  <title>Aurix — Muzica serverului tău</title>
+  <title>Aurix — Dashboard live</title>
   <style>
     :root {
       color-scheme: dark;
@@ -125,6 +125,70 @@
     .metric-label { display: block; color: var(--muted); font-size: 11px; }
     .metric-value { display: block; overflow: hidden; margin-top: 3px; font-size: 19px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
     .stats-updated { margin: 12px 0 0; color: #858899; font-size: 10px; text-align: right; }
+    .stats-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .control-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .control-button, .control-select {
+      min-height: 38px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: rgba(255, 255, 255, .04);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .control-button { cursor: pointer; }
+    .control-button:hover:not(:disabled) { border-color: rgba(103, 232, 249, .5); background: rgba(103, 232, 249, .08); }
+    .control-button:disabled { cursor: wait; opacity: .65; }
+    .control-select { color: var(--muted); }
+    .dashboard { padding: 52px 0 64px; border-top: 1px solid var(--line); }
+    .dashboard-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .dashboard-heading .section-head { margin: 0; }
+    .dashboard-heading p { margin-bottom: 0; }
+    .dashboard-live { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; color: var(--muted); font-size: 12px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #86efac; box-shadow: 0 0 14px rgba(134, 239, 172, .55); }
+    .dashboard-live[data-state="offline"] .live-dot, .dashboard-live[data-state="error"] .live-dot { background: #fca5a5; box-shadow: 0 0 14px rgba(252, 165, 165, .4); }
+    .dashboard-live[data-state="stale"] .live-dot { background: #fdba74; box-shadow: 0 0 14px rgba(253, 186, 116, .4); }
+    .dashboard-live[data-state="loading"] .live-dot { background: #a6a8b8; box-shadow: none; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .9fr); gap: 14px; }
+    .dashboard-card { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 17px; background: linear-gradient(145deg, rgba(20, 22, 35, .94), rgba(14, 15, 24, .94)); }
+    .dashboard-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .dashboard-card h3 { margin: 0; font-size: 16px; }
+    .dashboard-card-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .chart-controls { display: flex; flex-wrap: wrap; gap: 7px; margin: 17px 0 8px; }
+    .chart-tab { padding: 6px 10px; border: 1px solid transparent; border-radius: 8px; color: var(--muted); background: transparent; cursor: pointer; font-size: 11px; }
+    .chart-tab[aria-pressed="true"] { border-color: rgba(103, 232, 249, .22); color: var(--cyan); background: rgba(103, 232, 249, .08); }
+    .chart-frame { min-height: 210px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .06); border-radius: 12px; background: rgba(7, 8, 14, .38); }
+    .activity-chart { display: block; width: 100%; height: 210px; }
+    .chart-grid-line { stroke: rgba(255, 255, 255, .08); stroke-width: 1; }
+    .chart-axis-label { fill: #858899; font: 10px system-ui, sans-serif; }
+    .chart-area { fill: url(#chart-fill); }
+    .chart-line { fill: none; stroke: var(--cyan); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
+    .chart-point { fill: var(--panel); stroke: var(--cyan); stroke-width: 2.5; }
+    .chart-empty { fill: #a6a8b8; font: 12px system-ui, sans-serif; }
+    .chart-footnote { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; color: var(--muted); font-size: 11px; }
+    .health-list { display: grid; gap: 10px; margin-top: 16px; }
+    .health-row { display: flex; align-items: center; gap: 11px; padding: 11px; border: 1px solid rgba(255, 255, 255, .07); border-radius: 11px; background: rgba(255, 255, 255, .025); }
+    .service-mark { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 10px; color: var(--cyan); background: rgba(103, 232, 249, .09); font-size: 11px; font-weight: 800; }
+    .health-copy { min-width: 0; flex: 1; }
+    .health-copy strong { display: block; font-size: 12px; }
+    .health-copy span { display: block; overflow: hidden; margin-top: 2px; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .health-badge { padding: 4px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 9px; font-weight: 750; white-space: nowrap; }
+    .health-badge[data-state="online"] { border-color: rgba(134, 239, 172, .22); color: #86efac; }
+    .health-badge[data-state="degraded"], .health-badge[data-state="stale"] { border-color: rgba(253, 186, 116, .25); color: #fdba74; }
+    .health-badge[data-state="offline"], .health-badge[data-state="error"] { border-color: rgba(252, 165, 165, .25); color: #fca5a5; }
+    .playback-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .playback-heading { display: flex; justify-content: space-between; gap: 12px; color: var(--text); font-size: 12px; font-weight: 750; }
+    .playback-heading span:last-child { color: var(--muted); font-size: 10px; font-weight: 500; }
+    .playback-bar { display: flex; height: 8px; overflow: hidden; margin: 11px 0; border-radius: 999px; background: #292b39; }
+    .playback-bar span { width: 0; transition: width .35s ease; }
+    .playback-playing { background: linear-gradient(90deg, #67e8f9, #34d399); }
+    .playback-paused { background: #a78bfa; }
+    .playback-idle { background: #3b3d4c; }
+    .playback-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .playback-legend span { color: var(--muted); font-size: 10px; }
+    .playback-legend strong { display: block; margin-top: 2px; color: var(--text); font-size: 12px; }
+    .dashboard-note { margin: 12px 0 0; color: #858899; font-size: 10px; }
 
     section { padding: 72px 0; border-top: 1px solid var(--line); }
     .section-head { max-width: 690px; margin-bottom: 30px; }
@@ -214,6 +278,8 @@
       .hero { grid-template-columns: 1fr; gap: 24px; padding: 50px 0; }
       .grid { grid-template-columns: repeat(2, 1fr); }
       .flow { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .dashboard-heading { align-items: flex-start; flex-direction: column; gap: 13px; }
     }
     @media (max-width: 500px) {
       header { flex-wrap: wrap; padding: 12px 0; }
@@ -221,12 +287,17 @@
       .grid, .commands { grid-template-columns: 1fr; }
       .command { align-items: flex-start; flex-direction: column; }
       .command-description { text-align: left; }
+      .stats-controls, .dashboard-card-heading { align-items: stretch; flex-direction: column; }
+      .stats-controls > .control-group, .dashboard-card-heading > .control-button { width: 100%; }
+      .stats-controls .control-button { flex: 1; }
+      .chart-footnote { flex-direction: column; }
+      .playback-legend { gap: 4px; }
       .cta { padding: 27px 18px; }
       footer { flex-direction: column; gap: 5px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .button { transition: none; }
+      .button, .playback-bar span { transition: none; }
     }
   </style>
 </head>
@@ -238,7 +309,7 @@
         Aurix
       </a>
       <nav aria-label="Navigare principală">
-        <a href="#stats">Statistici</a>
+        <a href="#dashboard">Dashboard</a>
         <a href="#features">Funcții</a>
         <a href="#commands">Comenzi</a>
         <a href="#code">Cum funcționează</a>
@@ -276,6 +347,102 @@
             <div class="metric"><span class="metric-label">Uptime bot</span><strong class="metric-value" id="stat-uptime">—</strong></div>
           </div>
           <p class="stats-updated">Ultima actualizare: <time id="stats-updated">—</time></p>
+          <div class="stats-controls" aria-label="Controale statistici live">
+            <div class="control-group">
+              <button class="control-button" id="refresh-stats" type="button">Actualizează acum</button>
+              <button class="control-button" id="toggle-auto-refresh" type="button" aria-pressed="true">Pauză auto</button>
+            </div>
+            <label>
+              <span class="search-label" hidden>Interval de actualizare</span>
+              <select class="control-select" id="refresh-interval" aria-label="Interval actualizare automată">
+                <option value="15">La 15 secunde</option>
+                <option value="30" selected>La 30 de secunde</option>
+                <option value="60">La 60 de secunde</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard" id="dashboard" aria-labelledby="dashboard-title">
+        <div class="dashboard-heading">
+          <div class="section-head">
+            <div class="eyebrow">Panou de operare</div>
+            <h2 id="dashboard-title">Pulse-ul Aurix</h2>
+            <p>Stare curentă, tendințe observate în această filă și sănătatea serviciilor conectate.</p>
+          </div>
+          <div class="dashboard-live" id="dashboard-live" data-state="loading">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="dashboard-live-label">Se conectează la Aurix…</span>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="dashboard-card" aria-labelledby="activity-title">
+            <div class="dashboard-card-heading">
+              <div>
+                <h3 id="activity-title">Activitate recentă</h3>
+                <p id="chart-description">Alege o măsurătoare pentru a vedea evoluția live.</p>
+              </div>
+              <button class="control-button" id="export-stats" type="button" disabled>Exportă CSV</button>
+            </div>
+            <div class="chart-controls" role="group" aria-label="Măsurătoare pentru grafic">
+              <button class="chart-tab" type="button" data-chart-metric="queued_tracks" aria-pressed="true">Cozi</button>
+              <button class="chart-tab" type="button" data-chart-metric="voice_sessions" aria-pressed="false">Sesiuni voice</button>
+              <button class="chart-tab" type="button" data-chart-metric="guild_count" aria-pressed="false">Servere</button>
+              <button class="chart-tab" type="button" data-chart-metric="latency_ms" aria-pressed="false">Ping Discord</button>
+            </div>
+            <div class="chart-frame">
+              <svg class="activity-chart" id="activity-chart" viewBox="0 0 600 210" role="img" aria-labelledby="chart-title chart-desc">
+                <title id="chart-title">Istoricul statisticilor live</title>
+                <desc id="chart-desc">Graficul se completează pe măsură ce sosesc citiri reale de la bot.</desc>
+              </svg>
+            </div>
+            <div class="chart-footnote">
+              <span id="chart-window">Aștept prima citire live.</span>
+              <span id="chart-current-value">—</span>
+            </div>
+            <p class="dashboard-note">Graficul folosește doar răspunsuri reale primite cât timp această filă este deschisă; nu este istoric permanent al botului.</p>
+          </article>
+
+          <article class="dashboard-card" aria-labelledby="health-title">
+            <div class="dashboard-card-heading">
+              <div>
+                <h3 id="health-title">Sănătatea serviciilor</h3>
+                <p>Verificări agregate din instanța Aurix.</p>
+              </div>
+            </div>
+            <div class="health-list">
+              <div class="health-row">
+                <span class="service-mark" aria-hidden="true">DC</span>
+                <div class="health-copy"><strong>Discord gateway</strong><span id="health-discord-detail">Se așteaptă datele botului.</span></div>
+                <span class="health-badge" id="health-discord" data-state="loading">Așteptare</span>
+              </div>
+              <div class="health-row">
+                <span class="service-mark" aria-hidden="true">LV</span>
+                <div class="health-copy"><strong>Lavalink</strong><span id="health-lavalink-detail">Se verifică nodurile audio.</span></div>
+                <span class="health-badge" id="health-lavalink" data-state="loading">Așteptare</span>
+              </div>
+              <div class="health-row">
+                <span class="service-mark" aria-hidden="true">API</span>
+                <div class="health-copy"><strong>API public de statistici</strong><span id="health-api-detail">Se verifică endpoint-ul.</span></div>
+                <span class="health-badge" id="health-api" data-state="loading">Așteptare</span>
+              </div>
+            </div>
+            <div class="playback-block">
+              <div class="playback-heading"><span>Sesiuni audio</span><span id="playback-total">— sesiuni</span></div>
+              <div class="playback-bar" id="playback-bar" role="img" aria-label="Distribuția sesiunilor audio indisponibilă">
+                <span class="playback-playing" id="playback-playing-bar"></span>
+                <span class="playback-paused" id="playback-paused-bar"></span>
+                <span class="playback-idle" id="playback-idle-bar"></span>
+              </div>
+              <div class="playback-legend">
+                <span>Redă<strong id="playback-playing">—</strong></span>
+                <span>În pauză<strong id="playback-paused">—</strong></span>
+                <span>Fără redare<strong id="playback-idle">—</strong></span>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -379,19 +546,43 @@
     const statsStatus = document.querySelector("#stats-status");
     const statsMessage = document.querySelector("#stats-message");
     const numberFormat = new Intl.NumberFormat("ro-RO");
+    const refreshButton = document.querySelector("#refresh-stats");
+    const autoRefreshButton = document.querySelector("#toggle-auto-refresh");
+    const refreshInterval = document.querySelector("#refresh-interval");
+    const dashboardSamples = [];
+    const chartMetrics = {
+      queued_tracks: { label: "Piese în cozi", format: (value) => numberFormat.format(value) },
+      voice_sessions: { label: "Sesiuni voice", format: (value) => numberFormat.format(value) },
+      guild_count: { label: "Servere Discord", format: (value) => numberFormat.format(value) },
+      latency_ms: { label: "Ping Discord", format: (value) => `${numberFormat.format(Math.round(value))} ms` }
+    };
+    const maxDashboardSamples = 20;
+    let selectedChartMetric = "queued_tracks";
     let statsRequestPending = false;
+    let autoRefreshEnabled = true;
+    let statsRefreshTimer = null;
+
+    function setHealthBadge(id, state, label, detail) {
+      const badge = document.querySelector(`#${id}`);
+      badge.textContent = label;
+      badge.dataset.state = state;
+      document.querySelector(`#${id}-detail`).textContent = detail;
+    }
 
     function setStatsUnavailable(status, state, message) {
-      statsStatus.textContent = status;
-      statsStatus.dataset.state = state;
-      statsMessage.textContent = message;
-      for (const id of [
-        "stat-guilds", "stat-sessions", "stat-playing", "stat-paused", "stat-queued",
-        "stat-latency", "stat-nodes", "stat-commands", "stat-uptime"
-      ]) {
-        document.querySelector(`#${id}`).textContent = "—";
-      }
-      document.querySelector("#stats-updated").textContent = "—";
+      const hasSamples = dashboardSamples.length > 0;
+      statsStatus.textContent = hasSamples ? "Date vechi" : status;
+      statsStatus.dataset.state = hasSamples ? "stale" : state;
+      statsMessage.textContent = hasSamples
+        ? `${message} Ultimele valori valide rămân vizibile.`
+        : message;
+      setHealthBadge("health-api", "error", "Indisponibil", "Nu s-a putut contacta endpoint-ul.");
+      const dashboardLive = document.querySelector("#dashboard-live");
+      dashboardLive.dataset.state = "error";
+      document.querySelector("#dashboard-live-label").textContent =
+        hasSamples
+          ? "Conexiune indisponibilă · ultimele valori valide sunt păstrate"
+          : "Conexiune indisponibilă · aștept reluarea serviciului";
     }
 
     function formatUptime(seconds) {
@@ -401,24 +592,220 @@
       return days ? `${days}z ${hours}h` : hours ? `${hours}h ${minutes}m` : `${minutes}m`;
     }
 
-    function renderStats(stats) {
+    function validateStats(stats) {
       const integerFields = [
         "guild_count", "voice_sessions", "players_playing", "players_paused",
         "queued_tracks", "uptime_seconds", "slash_commands"
       ];
       if (typeof stats.online !== "boolean" ||
           integerFields.some((field) => !Number.isSafeInteger(stats[field]) || stats[field] < 0) ||
+          stats.players_playing + stats.players_paused > stats.voice_sessions ||
           !stats.lavalink_nodes ||
           !Number.isSafeInteger(stats.lavalink_nodes.available) ||
           !Number.isSafeInteger(stats.lavalink_nodes.total) ||
           stats.lavalink_nodes.available < 0 ||
           stats.lavalink_nodes.total < stats.lavalink_nodes.available ||
-          (stats.latency_ms !== null && (!Number.isFinite(stats.latency_ms) || stats.latency_ms < 0)) ||
+          (stats.latency_ms !== null &&
+            (!Number.isSafeInteger(stats.latency_ms) || stats.latency_ms < 0)) ||
           typeof stats.updated_at !== "string" ||
           Number.isNaN(Date.parse(stats.updated_at))) {
         throw new TypeError("Invalid public statistics response.");
       }
+    }
 
+    function recordStatsSample(stats) {
+      const timestamp = Date.parse(stats.updated_at);
+      const sample = {
+        timestamp,
+        online: stats.online,
+        guild_count: stats.guild_count,
+        voice_sessions: stats.voice_sessions,
+        players_playing: stats.players_playing,
+        players_paused: stats.players_paused,
+        queued_tracks: stats.queued_tracks,
+        latency_ms: stats.latency_ms,
+        nodes_available: stats.lavalink_nodes.available,
+        nodes_total: stats.lavalink_nodes.total,
+        slash_commands: stats.slash_commands,
+        uptime_seconds: stats.uptime_seconds
+      };
+      const previous = dashboardSamples[dashboardSamples.length - 1];
+      if (previous && previous.timestamp === timestamp) {
+        dashboardSamples[dashboardSamples.length - 1] = sample;
+      } else {
+        dashboardSamples.push(sample);
+        if (dashboardSamples.length > maxDashboardSamples) dashboardSamples.shift();
+      }
+    }
+
+    function updatePlayback(stats) {
+      const idle = stats.voice_sessions - stats.players_playing - stats.players_paused;
+      const total = stats.voice_sessions;
+      const percentage = (count) => total ? (count / total) * 100 : 0;
+
+      document.querySelector("#playback-total").textContent =
+        `${numberFormat.format(total)} ${total === 1 ? "sesiune" : "sesiuni"}`;
+      document.querySelector("#playback-playing").textContent = numberFormat.format(stats.players_playing);
+      document.querySelector("#playback-paused").textContent = numberFormat.format(stats.players_paused);
+      document.querySelector("#playback-idle").textContent = numberFormat.format(idle);
+      document.querySelector("#playback-playing-bar").style.width = `${percentage(stats.players_playing)}%`;
+      document.querySelector("#playback-paused-bar").style.width = `${percentage(stats.players_paused)}%`;
+      document.querySelector("#playback-idle-bar").style.width = `${percentage(idle)}%`;
+      document.querySelector("#playback-bar").setAttribute(
+        "aria-label",
+        `${stats.players_playing} sesiuni redau, ${stats.players_paused} în pauză, ${idle} fără redare`
+      );
+    }
+
+    function updateServiceHealth(stats, stale, requestDuration) {
+      const freshnessState = stale ? "stale" : "online";
+      const freshnessLabel = stale ? "Date vechi" : "Conectat";
+      const freshnessDetail = stale
+        ? "Endpoint-ul răspunde, dar timestamp-ul botului este vechi."
+        : `Ultimul răspuns în ${Math.round(requestDuration)} ms.`;
+
+      if (stats.online) {
+        setHealthBadge(
+          "health-discord",
+          stale ? "stale" : "online",
+          stale ? "Date vechi" : "Conectat",
+          stats.latency_ms === null ? "Ping-ul Discord nu este disponibil." : `Ping Discord ${stats.latency_ms} ms.`
+        );
+      } else {
+        setHealthBadge("health-discord", "offline", "Offline", "Botul nu este conectat la Discord.");
+      }
+
+      const nodes = stats.lavalink_nodes;
+      if (nodes.total === 0) {
+        setHealthBadge("health-lavalink", "degraded", "Neconfigurat", "Nu există noduri Lavalink raportate.");
+      } else if (nodes.available === nodes.total) {
+        setHealthBadge(
+          "health-lavalink",
+          stale ? "stale" : "online",
+          stale ? "Date vechi" : "Operațional",
+          `${nodes.available}/${nodes.total} noduri disponibile.`
+        );
+      } else if (nodes.available > 0) {
+        setHealthBadge(
+          "health-lavalink",
+          "degraded",
+          "Parțial",
+          `${nodes.available}/${nodes.total} noduri disponibile.`
+        );
+      } else {
+        setHealthBadge(
+          "health-lavalink",
+          "offline",
+          "Indisponibil",
+          `0/${nodes.total} noduri disponibile.`
+        );
+      }
+
+      setHealthBadge("health-api", freshnessState, freshnessLabel, freshnessDetail);
+      const dashboardLive = document.querySelector("#dashboard-live");
+      dashboardLive.dataset.state = stale ? "stale" : stats.online ? "online" : "offline";
+      document.querySelector("#dashboard-live-label").textContent = stale
+        ? "Date vechi · istoricul rămâne local în această filă"
+        : stats.online
+          ? "Live · istoricul rămâne local în această filă"
+          : "Bot offline · istoricul rămâne local în această filă";
+    }
+
+    function svgElement(name, attributes = {}) {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [attribute, value] of Object.entries(attributes)) {
+        element.setAttribute(attribute, String(value));
+      }
+      return element;
+    }
+
+    function renderActivityChart() {
+      const chart = document.querySelector("#activity-chart");
+      const title = document.querySelector("#chart-title");
+      const description = document.querySelector("#chart-desc");
+      const metric = chartMetrics[selectedChartMetric];
+      const points = dashboardSamples
+        .map((sample) => ({ time: sample.timestamp, value: sample[selectedChartMetric] }))
+        .filter((point) => Number.isFinite(point.value));
+      const metricLabel = metric.label;
+
+      chart.replaceChildren(title, description);
+      title.textContent = `${metricLabel} în timp`;
+      description.textContent = `${points.length} citiri reale din fila curentă.`;
+      document.querySelector("#chart-description").textContent =
+        `${metricLabel} · ${points.length} ${points.length === 1 ? "citire" : "citiri"} disponibile`;
+      document.querySelector("#chart-window").textContent = points.length
+        ? `${new Date(points[0].time).toLocaleTimeString("ro-RO")} — ${new Date(points[points.length - 1].time).toLocaleTimeString("ro-RO")}`
+        : "Aștept prima citire live.";
+      document.querySelector("#chart-current-value").textContent = points.length
+        ? `Acum: ${metric.format(points[points.length - 1].value)}`
+        : "—";
+
+      if (!points.length) {
+        chart.append(svgElement("text", {
+          x: 300, y: 108, "text-anchor": "middle", class: "chart-empty"
+        }));
+        chart.lastChild.textContent = "Nu există încă măsurători pentru acest indicator.";
+        return;
+      }
+
+      const width = 600;
+      const height = 210;
+      const left = 55;
+      const right = 20;
+      const top = 17;
+      const bottom = 29;
+      const plotWidth = width - left - right;
+      const plotHeight = height - top - bottom;
+      const values = points.map((point) => point.value);
+      const rawMin = Math.min(...values);
+      const rawMax = Math.max(...values);
+      const padding = rawMin === rawMax ? (rawMax === 0 ? 1 : rawMax * 0.12) : (rawMax - rawMin) * 0.12;
+      const minValue = Math.max(0, rawMin - padding);
+      const maxValue = rawMax + padding || 1;
+      const xFor = (index) => left + (points.length === 1 ? plotWidth / 2 : (index / (points.length - 1)) * plotWidth);
+      const yFor = (value) => top + ((maxValue - value) / (maxValue - minValue)) * plotHeight;
+
+      const defs = svgElement("defs");
+      const gradient = svgElement("linearGradient", { id: "chart-fill", x1: "0", x2: "0", y1: "0", y2: "1" });
+      gradient.append(
+        svgElement("stop", { offset: "0%", "stop-color": "#67e8f9", "stop-opacity": ".25" }),
+        svgElement("stop", { offset: "100%", "stop-color": "#67e8f9", "stop-opacity": "0" })
+      );
+      defs.append(gradient);
+      chart.append(defs);
+
+      for (let index = 0; index <= 3; index += 1) {
+        const y = top + (index / 3) * plotHeight;
+        const value = maxValue - (index / 3) * (maxValue - minValue);
+        chart.append(
+          svgElement("line", { x1: left, y1: y, x2: width - right, y2: y, class: "chart-grid-line" })
+        );
+        const label = svgElement("text", { x: left - 9, y: y + 3, "text-anchor": "end", class: "chart-axis-label" });
+        label.textContent = numberFormat.format(Math.round(value));
+        chart.append(label);
+      }
+
+      const coordinates = points.map((point, index) => [xFor(index), yFor(point.value)]);
+      const linePath = coordinates.map(([x, y], index) => `${index ? "L" : "M"} ${x} ${y}`).join(" ");
+      const areaPath = `${linePath} L ${coordinates[coordinates.length - 1][0]} ${top + plotHeight} L ${coordinates[0][0]} ${top + plotHeight} Z`;
+      chart.append(
+        svgElement("path", { d: areaPath, class: "chart-area" }),
+        svgElement("path", { d: linePath, class: "chart-line" })
+      );
+      for (const [x, y] of coordinates) {
+        chart.append(svgElement("circle", { cx: x, cy: y, r: 3.5, class: "chart-point" }));
+      }
+
+      const firstLabel = svgElement("text", { x: left, y: height - 7, class: "chart-axis-label" });
+      firstLabel.textContent = new Date(points[0].time).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+      const lastLabel = svgElement("text", { x: width - right, y: height - 7, "text-anchor": "end", class: "chart-axis-label" });
+      lastLabel.textContent = new Date(points[points.length - 1].time).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+      chart.append(firstLabel, lastLabel);
+    }
+
+    function renderStats(stats, requestDuration) {
+      validateStats(stats);
       document.querySelector("#stat-guilds").textContent = numberFormat.format(stats.guild_count);
       document.querySelector("#stat-sessions").textContent = numberFormat.format(stats.voice_sessions);
       document.querySelector("#stat-playing").textContent = numberFormat.format(stats.players_playing);
@@ -430,13 +817,27 @@
         `${numberFormat.format(stats.lavalink_nodes.available)}/${numberFormat.format(stats.lavalink_nodes.total)}`;
       document.querySelector("#stat-commands").textContent = numberFormat.format(stats.slash_commands);
       document.querySelector("#stat-uptime").textContent = formatUptime(stats.uptime_seconds);
-      document.querySelector("#stats-updated").textContent =
-        new Date(stats.updated_at).toLocaleTimeString("ro-RO");
-      statsStatus.textContent = stats.online ? "Online" : "Bot offline";
-      statsStatus.dataset.state = stats.online ? "online" : "offline";
-      statsMessage.textContent = stats.online
-        ? "Date live primite de la instanța Aurix."
-        : "Endpoint-ul răspunde, dar botul nu este conectat la Discord.";
+      const updatedAt = new Date(stats.updated_at);
+      const ageSeconds = Math.max(0, (Date.now() - updatedAt.getTime()) / 1000);
+      const stale = ageSeconds > 90;
+      const updatedElement = document.querySelector("#stats-updated");
+      updatedElement.dateTime = updatedAt.toISOString();
+      updatedElement.textContent = updatedAt.toLocaleString("ro-RO", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+      statsStatus.textContent = stale ? "Date vechi" : stats.online ? "Online" : "Bot offline";
+      statsStatus.dataset.state = stale ? "stale" : stats.online ? "online" : "offline";
+      statsMessage.textContent = stale
+        ? `Ultima citire de la bot are ${Math.floor(ageSeconds)} secunde; păstrăm ultimele valori primite.`
+        : stats.online
+          ? "Date live primite de la instanța Aurix."
+          : "Endpoint-ul răspunde, dar botul nu este conectat la Discord.";
+
+      recordStatsSample(stats);
+      renderActivityChart();
+      updatePlayback(stats);
+      updateServiceHealth(stats, stale, requestDuration);
+      document.querySelector("#export-stats").disabled = dashboardSamples.length === 0;
     }
 
     async function refreshStats() {
@@ -448,33 +849,115 @@
         );
         return;
       }
+      if (window.location.protocol === "file:") {
+        setStatsUnavailable(
+          "Previzualizare locală",
+          "error",
+          "Fișierul deschis cu file:// nu are originea permisă de CORS. Deschide versiunea HTTPS publicată pentru date live."
+        );
+        return;
+      }
       if (statsRequestPending) return;
 
       statsRequestPending = true;
+      refreshButton.disabled = true;
+      refreshButton.textContent = "Se actualizează…";
+      const requestStartedAt = performance.now();
+      const controller = new AbortController();
+      const requestTimeout = window.setTimeout(() => controller.abort(), 10000);
       try {
         const response = await fetch(statsEndpoint, {
           cache: "no-store",
           credentials: "omit",
-          mode: "cors"
+          mode: "cors",
+          signal: controller.signal
         });
         if (!response.ok) {
           throw new Error(`Statistics endpoint returned HTTP ${response.status}.`);
         }
-        renderStats(await response.json());
+        const stats = await response.json();
+        renderStats(stats, performance.now() - requestStartedAt);
       } catch (error) {
         setStatsUnavailable(
           "Indisponibil",
           "error",
-          "Nu s-au putut prelua datele live. Verifică endpoint-ul și conexiunea botului."
+          error && error.name === "AbortError"
+            ? "Endpoint-ul nu a răspuns în 10 secunde. Verifică tunelul și conexiunea botului."
+            : "Nu s-au putut prelua datele live. Verifică endpoint-ul și conexiunea botului."
         );
         console.error("Aurix live statistics request failed.", error);
       } finally {
+        window.clearTimeout(requestTimeout);
         statsRequestPending = false;
+        refreshButton.disabled = false;
+        refreshButton.textContent = "Actualizează acum";
       }
     }
 
+    function scheduleStatsRefresh() {
+      if (statsRefreshTimer !== null) window.clearInterval(statsRefreshTimer);
+      statsRefreshTimer = null;
+      if (autoRefreshEnabled && !document.hidden) {
+        statsRefreshTimer = window.setInterval(refreshStats, Number(refreshInterval.value) * 1000);
+      }
+    }
+
+    function exportStats() {
+      if (!dashboardSamples.length) return;
+      const columns = [
+        "updated_at", "online", "guild_count", "voice_sessions", "players_playing",
+        "players_paused", "queued_tracks", "latency_ms", "nodes_available",
+        "nodes_total", "slash_commands", "uptime_seconds"
+      ];
+      const escapeCsv = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+      const csv = [
+        columns.map(escapeCsv).join(","),
+        ...dashboardSamples.map((sample) => [
+          new Date(sample.timestamp).toISOString(), sample.online, sample.guild_count,
+          sample.voice_sessions, sample.players_playing, sample.players_paused,
+          sample.queued_tracks, sample.latency_ms, sample.nodes_available,
+          sample.nodes_total, sample.slash_commands, sample.uptime_seconds
+        ].map(escapeCsv).join(","))
+      ].join("\r\n");
+      const file = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `aurix-statistici-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    refreshButton.addEventListener("click", refreshStats);
+    autoRefreshButton.addEventListener("click", () => {
+      autoRefreshEnabled = !autoRefreshEnabled;
+      autoRefreshButton.setAttribute("aria-pressed", String(autoRefreshEnabled));
+      autoRefreshButton.textContent = autoRefreshEnabled ? "Pauză auto" : "Reia auto";
+      scheduleStatsRefresh();
+    });
+    refreshInterval.addEventListener("change", scheduleStatsRefresh);
+    document.querySelector("#export-stats").addEventListener("click", exportStats);
+    document.querySelectorAll("[data-chart-metric]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedChartMetric = button.dataset.chartMetric;
+        document.querySelectorAll("[data-chart-metric]").forEach((tab) => {
+          tab.setAttribute("aria-pressed", String(tab === button));
+        });
+        renderActivityChart();
+      });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (statsRefreshTimer !== null) window.clearInterval(statsRefreshTimer);
+        statsRefreshTimer = null;
+        return;
+      }
+      if (autoRefreshEnabled) refreshStats();
+      scheduleStatsRefresh();
+    });
+
     refreshStats();
-    window.setInterval(refreshStats, 30000);
+    scheduleStatsRefresh();
 
     const commands = [
       { name: "/play", description: "Caută sau redă o melodie.", category: "music" },
